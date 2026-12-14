@@ -31,6 +31,22 @@ describe('Scout interface', () => {
         .textContent,
     ).toMatch(/fictional synthetic/);
     expect(screen.getByRole('button', { name: 'How it works' })).toBeDefined();
+    const hint = () => screen.queryByText(/Unapplied filters/);
+    const cgc = screen.getByRole('button', { name: 'CGC 10' });
+    expect(hint()).toBeNull();
+    await user.click(cgc);
+    expect(hint()).not.toBeNull();
+    expect(screen.getAllByTestId('listing-card')).toHaveLength(6);
+    await user.click(screen.getByRole('button', { name: 'All tiers' }));
+    expect(hint()).toBeNull();
+    await user.click(cgc);
+    await user.click(screen.getByRole('button', { name: /Search market/ }));
+    expect(hint()).toBeNull();
+    const cards = screen.getAllByTestId('listing-card');
+    expect(cards).toHaveLength(2);
+    for (const card of cards) expect(card.textContent).toContain('CGC 10');
+
+    await user.click(screen.getByRole('button', { name: 'All tiers' }));
     const input = screen.getByTestId('search-input');
     await user.clear(input);
     await user.type(input, 'Volt Lynx PSA 10');

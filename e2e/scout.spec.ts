@@ -36,6 +36,68 @@ async function call(page: Page, name: string, input: unknown) {
   );
 }
 
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [1440, 900],
+]) {
+  test(`pending filters stay beside Search after scrolling at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const search = page.getByRole('button', { name: 'Search market' });
+    const input = page.getByTestId('search-input');
+    const hint = page.getByText(/Unapplied filters/);
+    const cards = page.getByTestId('listing-card');
+    const tier = page.getByRole('button', { name: 'CGC 10', exact: true });
+    await expect(input).toHaveValue('Ember Dragon ex');
+    await expect(cards).toHaveCount(6);
+    await expect(hint).toHaveCount(0);
+
+    // Keep Search below the sticky navigation, with the applied summary offscreen.
+    await search.evaluate((el) =>
+      window.scrollBy(0, el.getBoundingClientRect().top - 95),
+    );
+    await expect(page.getByTestId('applied-filters')).not.toBeInViewport();
+    const before = await search.boundingBox();
+    await tier.click();
+    await expect(cards).toHaveCount(6);
+    await expect(search).toHaveAccessibleDescription(/Unapplied filters/);
+    await expect(search).toBeInViewport({ ratio: 1 });
+    await expect(hint).toBeInViewport({ ratio: 1 });
+    expect(await search.boundingBox()).toEqual(before);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+
+    await page.getByRole('button', { name: 'All tiers' }).click();
+    await expect(hint).toHaveCount(0);
+    await tier.click();
+    await expect(hint).toHaveCount(1);
+    await input.press('Enter');
+    await expect(hint).toHaveCount(0);
+    await expect(cards).toHaveCount(2);
+    await expect(cards).toContainText([
+      /CGC 10.*\$425\.00/s,
+      /CGC 10.*\$438\.00/s,
+    ]);
+    expect(await search.boundingBox()).toEqual(before);
+    const evidence = page.getByRole('region', { name: 'Listing evidence' });
+    const last = cards.last();
+    expect(
+      await last.evaluate((el) => el.getBoundingClientRect().bottom),
+    ).toBeLessThanOrEqual(
+      await evidence.evaluate((el) => el.getBoundingClientRect().top),
+    );
+    const inspect = last.getByRole('button', { name: 'Inspect evidence' });
+    await inspect.focus();
+    await inspect.press('Enter');
+    await expect(evidence).toBeFocused();
+    await expect(evidence).toContainText('Harbor Collectibles');
+  });
+}
+
 test('filtered search only shows matching listings and empty search clears old evidence', async ({
   page,
 }) => {

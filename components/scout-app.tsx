@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -266,16 +266,27 @@ export function ScoutApp() {
     };
   }, []);
 
+  const draft = searchInput(
+    query.trim(),
+    gradeFilter,
+    budget,
+    minimumTrust,
+    minimumBelow,
+  );
+  const applied = searchResults.uiState.searchInput;
+  const filtersChanged =
+    applied &&
+    (draft.query !== applied.query ||
+      draft.rawOrGraded !== applied.rawOrGraded ||
+      draft.gradingCompany !== applied.gradingCompany ||
+      draft.grade !== applied.grade ||
+      draft.maxTotalCents !== applied.maxTotalCents ||
+      draft.minimumSellerTrust !== applied.minimumSellerTrust ||
+      draft.minimumPercentBelowMarket !== applied.minimumPercentBelowMarket);
+
   const runSearch = () => {
-    const input = searchInput(
-      query.trim(),
-      gradeFilter,
-      budget,
-      minimumTrust,
-      minimumBelow,
-    );
-    const result = cardMarketService.searchCards(input);
-    setSubmittedQuery(input.query);
+    const result = cardMarketService.searchCards(draft);
+    setSubmittedQuery(draft.query);
     setSearchResults(result);
     const first = result.data[0];
     setVisibleIds(result.data.flatMap((item) => item.listingIds));
@@ -319,9 +330,9 @@ export function ScoutApp() {
   return (
     <main className="min-h-screen bg-background pb-20 text-foreground md:pb-0">
       <header className="sticky top-0 z-40 border-b border-white/8 bg-[#0c121b]/95 text-white backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-4 px-4 sm:px-7">
+        <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-4 px-4 max-[360px]:gap-1 max-[360px]:px-2 sm:px-7">
           <button
-            className="flex items-center gap-3 text-left"
+            className="flex items-center gap-3 text-left max-[360px]:gap-1"
             onClick={() => setView('market')}
           >
             <span className="grid size-9 place-items-center rounded-xl bg-[#d8ff67] text-[#13200c] shadow-[0_0_24px_rgba(216,255,103,.22)]">
@@ -393,13 +404,12 @@ export function ScoutApp() {
       <output className="mx-auto block max-w-[1500px] px-4 py-2 text-xs text-muted-foreground sm:px-7">
         {webMcpStatus}
       </output>
-      {view === 'market' && searchResults.uiState.searchInput ? (
+      {view === 'market' && applied ? (
         <p
           className="mx-auto max-w-[1500px] px-4 py-2 text-xs sm:px-7"
           data-testid="applied-filters"
         >
-          Applied filters: {describeFilters(searchResults.uiState.searchInput)}.
-          Search applies the controls below.
+          Applied filters: {describeFilters(applied)}.
         </p>
       ) : null}
       {toolActivity ? (
@@ -422,6 +432,7 @@ export function ScoutApp() {
         <MarketView
           query={query}
           setQuery={setQuery}
+          filtersChanged={!!filtersChanged}
           runSearch={runSearch}
           runPreset={runPreset}
           gradeFilter={gradeFilter}
@@ -488,6 +499,7 @@ export function ScoutApp() {
 interface MarketViewProps {
   query: string;
   setQuery: (value: string) => void;
+  filtersChanged: boolean;
   runSearch: () => void;
   runPreset: (query: string) => void;
   gradeFilter: GradeFilter;
@@ -512,9 +524,11 @@ interface MarketViewProps {
 }
 
 function MarketView(props: MarketViewProps) {
+  const evidence = useRef<HTMLElement>(null);
   const {
     query,
     setQuery,
+    filtersChanged,
     runSearch,
     runPreset,
     gradeFilter,
@@ -552,13 +566,13 @@ function MarketView(props: MarketViewProps) {
             </h1>
             <form
               id="market-search"
-              className="mt-6 flex max-w-4xl flex-col gap-2 rounded-2xl border border-white/12 bg-white/7 p-2 shadow-2xl shadow-black/15 sm:flex-row"
+              className="mt-6 grid max-w-4xl gap-2 rounded-2xl border border-white/12 bg-white/7 p-2 shadow-2xl shadow-black/15 sm:grid-cols-[minmax(0,1fr)_auto]"
               onSubmit={(event) => {
                 event.preventDefault();
                 runSearch();
               }}
             >
-              <div className="relative flex-1">
+              <div className="relative">
                 <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                 <Input
                   aria-label="Search cards"
@@ -571,12 +585,20 @@ function MarketView(props: MarketViewProps) {
                 />
               </div>
               <Button
+                aria-describedby="search-hint"
                 data-testid="search-submit"
                 type="submit"
                 className="h-11 bg-[#d8ff67] px-5 text-[#14200d] hover:bg-[#c8ed5f]"
               >
                 Search market <ChevronRight />
               </Button>
+              <span
+                id="search-hint"
+                aria-live="polite"
+                className="min-h-4 justify-self-center text-xs font-medium text-[#d8ff67] sm:col-span-2 sm:justify-self-end"
+              >
+                {filtersChanged && 'Unapplied filters. Search to apply.'}
+              </span>
             </form>
             <div className="mt-3 flex flex-wrap gap-2">
               {(
@@ -629,8 +651,7 @@ function MarketView(props: MarketViewProps) {
               />
             </div>
             <p className="mt-3 text-[11px] leading-4 text-slate-500">
-              Filters apply on Search. Unknown evidence never becomes a zero
-              score.
+              Unknown evidence never becomes a zero score.
             </p>
           </aside>
         </div>
@@ -708,8 +729,58 @@ function MarketView(props: MarketViewProps) {
         )}
       </section>
 
+      {assessments.length ? (
+        <section className="mx-auto max-w-[1500px] px-4 pb-8 sm:px-7">
+          <div className="mb-4 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Matching sample listings
+              </p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em]">
+                Compare matching listings
+              </h2>
+            </div>
+            {compareIds.length >= 2 ? (
+              <Button onClick={() => setView('compare')}>
+                Compare {compareIds.length} <ArrowRight />
+              </Button>
+            ) : null}
+          </div>
+          <p className="mb-3 text-xs text-muted-foreground">
+            {compareIds.length}/5 selected. Add two to five listings; remove an
+            added listing to free a slot.
+          </p>
+          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+            {assessments.map((assessment) => (
+              <ListingCard
+                key={assessment.listing.id}
+                assessment={assessment}
+                selected={
+                  selectedAssessment?.listing.id === assessment.listing.id
+                }
+                compared={compareIds.includes(assessment.listing.id)}
+                compareDisabled={
+                  !compareIds.includes(assessment.listing.id) &&
+                  compareIds.length >= 5
+                }
+                onInspect={() => {
+                  setSelectedListingId(assessment.listing.id);
+                  evidence.current?.focus();
+                }}
+                onCompare={() => toggleCompare(assessment.listing.id)}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {selectedAssessment ? (
-        <section className="border-y bg-white">
+        <section
+          ref={evidence}
+          tabIndex={-1}
+          aria-label="Listing evidence"
+          className="scroll-mt-16 border-y bg-white"
+        >
           <div className="mx-auto max-w-[1500px] px-4 py-8 sm:px-7">
             <div className="grid gap-7 xl:grid-cols-[minmax(0,1.25fr)_minmax(340px,.75fr)]">
               <div>
@@ -743,7 +814,7 @@ function MarketView(props: MarketViewProps) {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">
                       {selectedAssessment.market.confidenceLabel} comp
                       confidence
@@ -922,48 +993,6 @@ function MarketView(props: MarketViewProps) {
                 </div>
               </aside>
             </div>
-          </div>
-        </section>
-      ) : null}
-
-      {assessments.length ? (
-        <section className="mx-auto max-w-[1500px] px-4 py-8 sm:px-7">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                Matching sample listings
-              </p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em]">
-                Compare matching listings
-              </h2>
-            </div>
-            {compareIds.length >= 2 ? (
-              <Button onClick={() => setView('compare')}>
-                Compare {compareIds.length} <ArrowRight />
-              </Button>
-            ) : null}
-          </div>
-          <p className="mb-3 text-xs text-muted-foreground">
-            {compareIds.length}/5 selected. Add two to five listings; remove an
-            added listing to free a slot.
-          </p>
-          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-            {assessments.map((assessment) => (
-              <ListingCard
-                key={assessment.listing.id}
-                assessment={assessment}
-                selected={
-                  selectedAssessment?.listing.id === assessment.listing.id
-                }
-                compared={compareIds.includes(assessment.listing.id)}
-                compareDisabled={
-                  !compareIds.includes(assessment.listing.id) &&
-                  compareIds.length >= 5
-                }
-                onInspect={() => setSelectedListingId(assessment.listing.id)}
-                onCompare={() => toggleCompare(assessment.listing.id)}
-              />
-            ))}
           </div>
         </section>
       ) : null}
