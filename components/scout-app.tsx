@@ -330,9 +330,9 @@ export function ScoutApp() {
   return (
     <main className="min-h-screen bg-background pb-20 text-foreground md:pb-0">
       <header className="sticky top-0 z-40 border-b border-white/8 bg-[#0c121b]/95 text-white backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-4 px-4 max-[360px]:gap-1 max-[360px]:px-2 sm:px-7">
+        <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-4 px-4 max-[384px]:gap-1 max-[384px]:px-2 sm:px-7">
           <button
-            className="flex items-center gap-3 text-left max-[360px]:gap-1"
+            className="flex items-center gap-3 text-left max-[384px]:gap-1"
             onClick={() => setView('market')}
           >
             <span className="grid size-9 place-items-center rounded-xl bg-[#d8ff67] text-[#13200c] shadow-[0_0_24px_rgba(216,255,103,.22)]">
@@ -379,7 +379,7 @@ export function ScoutApp() {
           </nav>
           <Button
             variant="ghost"
-            className="text-white"
+            className="text-white max-[384px]:px-0"
             onClick={() => setView('methodology')}
           >
             How it works
@@ -682,7 +682,7 @@ function MarketView(props: MarketViewProps) {
                 key={result.card.id}
                 onClick={() => selectCard(result)}
                 aria-pressed={selectedCardId === result.card.id}
-                className={`flex items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${selectedCardId === result.card.id ? 'border-[#1d7557] ring-2 ring-[#1d7557]/10' : 'border-slate-200'}`}
+                className={`flex items-center gap-4 rounded-2xl border bg-white p-4 text-left shadow-sm transition max-[384px]:gap-2 max-[384px]:p-2 hover:-translate-y-0.5 hover:shadow-md ${selectedCardId === result.card.id ? 'border-[#1d7557] ring-2 ring-[#1d7557]/10' : 'border-slate-200'}`}
               >
                 <CardMark cardName={result.card.name} />
                 <span className="min-w-0 flex-1">
@@ -1226,7 +1226,7 @@ function ListingCard({
           · {assessment.risks.filter((risk) => risk.severity !== 'INFO').length}{' '}
           alerts
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
           <Button variant="outline" onClick={onInspect}>
             Inspect evidence
           </Button>

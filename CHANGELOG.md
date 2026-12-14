@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.5
+
+- Show unapplied filters beside Search without moving the button. Place matching listings above the evidence panel.
+- Fit the header and card results on narrow screens and stack listing actions at the smallest widths.
+- Include the dependency updates since 1.1.4, including the Terser security fix. The fictional data, scoring and six WebMCP tools are unchanged.
+
 ## 1.1.4
 
 - Update Vite from 8.2.4 to 8.3.7 with patched Rolldown for [GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7). The affected condition is an explicitly network-exposed development server; the deployed static Worker is separate and the default development binding stays loopback.
