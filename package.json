@@ -50,7 +50,7 @@
     "terser": "5.51.3",
     "typescript": "5.9.3",
     "vite": "8.3.8",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "type": "module",
   "license": "MIT"
