@@ -391,7 +391,7 @@ export function ScoutApp() {
       </header>
 
       <div className="border-b border-amber-200 bg-amber-50 text-amber-950">
-        <div className="mx-auto flex max-w-[1500px] items-start gap-2 px-4 py-2.5 text-xs leading-5 sm:items-center sm:px-7">
+        <div className="mx-auto flex max-w-[1500px] items-start gap-2 px-4 py-2 text-xs leading-4 sm:py-2.5 sm:leading-5 sm:items-center sm:px-7">
           <CircleAlert
             className="mt-0.5 size-4 shrink-0 sm:mt-0"
             aria-hidden="true"
@@ -406,7 +406,7 @@ export function ScoutApp() {
       </output>
       {view === 'market' && applied ? (
         <p
-          className="mx-auto max-w-[1500px] px-4 py-2 text-xs sm:px-7"
+          className="mx-auto max-w-[1500px] px-4 pb-2 text-xs sm:pt-2 sm:px-7"
           data-testid="applied-filters"
         >
           Applied filters: {describeFilters(applied)}.
@@ -551,22 +551,30 @@ function MarketView(props: MarketViewProps) {
     setSelectedListingId,
     setView,
   } = props;
+  const listingCount = results.reduce(
+    (total, result) => total + result.listingIds.length,
+    0,
+  );
 
   return (
     <>
       <section className="border-b bg-[#101925] text-white">
-        <div className="mx-auto grid max-w-[1500px] gap-7 px-4 py-8 sm:px-7 lg:grid-cols-[minmax(0,1.3fr)_340px] lg:py-10">
+        <div className="mx-auto grid max-w-[1500px] gap-4 px-4 py-4 sm:gap-7 sm:py-8 sm:px-7 lg:grid-cols-[minmax(0,1.3fr)_340px] lg:py-10">
           <div>
-            <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#d8ff67]">
+            <div className="mb-3 hidden sm:flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#d8ff67]">
               <Sparkles className="size-3.5" /> Exact card, variant, and grade
               matching
             </div>
-            <h1 className="max-w-3xl text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-[42px] sm:leading-[1.05]">
-              Explore the evidence behind a card comparison.
+            <h1 className="max-w-3xl text-balance text-xl font-semibold tracking-[-0.045em] sm:text-[42px] sm:leading-[1.05]">
+              Explore the evidence
+              <span className="hidden sm:inline">
+                {' '}
+                behind a card comparison.
+              </span>
             </h1>
             <form
               id="market-search"
-              className="mt-6 grid max-w-4xl gap-2 rounded-2xl border border-white/12 bg-white/7 p-2 shadow-2xl shadow-black/15 sm:grid-cols-[minmax(0,1fr)_auto]"
+              className="mt-3 sm:mt-6 grid max-w-4xl gap-2 rounded-2xl border border-white/12 bg-white/7 p-2 shadow-2xl shadow-black/15 sm:grid-cols-[minmax(0,1fr)_auto]"
               onSubmit={(event) => {
                 event.preventDefault();
                 runSearch();
@@ -585,22 +593,30 @@ function MarketView(props: MarketViewProps) {
                 />
               </div>
               <Button
-                aria-describedby="search-hint"
+                aria-describedby="search-hint search-count"
                 data-testid="search-submit"
                 type="submit"
                 className="h-11 bg-[#d8ff67] px-5 text-[#14200d] hover:bg-[#c8ed5f]"
               >
                 Search market <ChevronRight />
               </Button>
-              <span
-                id="search-hint"
+              <div
                 aria-live="polite"
-                className="min-h-4 justify-self-center text-xs font-medium text-[#d8ff67] sm:col-span-2 sm:justify-self-end"
+                aria-atomic="true"
+                className="flex flex-col items-center gap-1 text-xs font-medium sm:col-span-2 sm:flex-row-reverse sm:justify-between sm:gap-3"
               >
-                {filtersChanged && 'Unapplied filters. Search to apply.'}
-              </span>
+                <span id="search-hint" className="text-[#d8ff67]">
+                  {filtersChanged
+                    ? 'Unapplied filters. Search to apply.'
+                    : 'Choose a tier, then search.'}
+                </span>
+                <span id="search-count">
+                  {listingCount} matching listing{listingCount === 1 ? '' : 's'}{' '}
+                  with applied filters
+                </span>
+              </div>
             </form>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-1 sm:gap-2">
               {(
                 [
                   ['ANY', 'All tiers'],
@@ -615,7 +631,7 @@ function MarketView(props: MarketViewProps) {
                   type="button"
                   aria-pressed={gradeFilter === value}
                   onClick={() => setGradeFilter(value)}
-                  className={`rounded-full border px-3 py-1.5 text-xs transition ${gradeFilter === value ? 'border-[#d8ff67]/60 bg-[#d8ff67]/12 text-[#e7ffa2]' : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'}`}
+                  className={`rounded-full border px-1.5 min-[350px]:px-2 sm:px-3 py-1.5 text-xs transition ${gradeFilter === value ? 'border-[#d8ff67]/60 bg-[#d8ff67]/12 text-[#e7ffa2]' : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'}`}
                 >
                   {label}
                 </button>
@@ -663,7 +679,7 @@ function MarketView(props: MarketViewProps) {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               Normalized cards
             </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em]">
+            <h2 className="mt-1 wrap-anywhere text-2xl font-semibold tracking-[-0.03em]">
               Results for “{submittedQuery}”
             </h2>
           </div>
@@ -1687,5 +1703,5 @@ function describeFilters(input: SearchInput): string {
       ? undefined
       : `at least ${input.minimumPercentBelowMarket}% below median`,
   ].filter(Boolean);
-  return parts.join(' · ') || 'all tiers, no budget or score threshold';
+  return parts.join(' · ') || 'all tiers, no price or score limits';
 }

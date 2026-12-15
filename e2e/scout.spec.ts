@@ -49,11 +49,36 @@ for (const [width, height] of [
     const search = page.getByRole('button', { name: 'Search market' });
     const input = page.getByTestId('search-input');
     const hint = page.getByText(/Unapplied filters/);
+    const count = page.locator('#search-count');
     const cards = page.getByTestId('listing-card');
     const tier = page.getByRole('button', { name: 'CGC 10', exact: true });
     await expect(input).toHaveValue('Ember Dragon ex');
     await expect(cards).toHaveCount(6);
     await expect(hint).toHaveCount(0);
+
+    await expect(search).toHaveAccessibleDescription(
+      /Choose a tier.*6 matching listings/,
+    );
+    if (width === 320) {
+      const top = await search.evaluate((el) => el.getBoundingClientRect().top);
+      expect(top).toBeLessThan(height * 0.6);
+      const nav = page.getByRole('navigation', { name: 'Mobile navigation' });
+      const bottom = await nav.evaluate((el) => el.getBoundingClientRect().top);
+      let previous = top;
+      for (const control of [
+        search,
+        page.locator('#search-hint'),
+        count,
+        tier,
+      ]) {
+        const rect = await control.evaluate((el) =>
+          el.getBoundingClientRect().toJSON(),
+        );
+        expect(rect.top).toBeGreaterThanOrEqual(previous);
+        expect(rect.bottom).toBeLessThanOrEqual(bottom);
+        previous = rect.bottom;
+      }
+    }
 
     // Keep Search below the sticky navigation, with the applied summary offscreen.
     await search.evaluate((el) =>
@@ -63,7 +88,9 @@ for (const [width, height] of [
     const before = await search.boundingBox();
     await tier.click();
     await expect(cards).toHaveCount(6);
-    await expect(search).toHaveAccessibleDescription(/Unapplied filters/);
+    await expect(search).toHaveAccessibleDescription(
+      /Unapplied filters.*6 matching listings/,
+    );
     await expect(search).toBeInViewport({ ratio: 1 });
     await expect(hint).toBeInViewport({ ratio: 1 });
     expect(await search.boundingBox()).toEqual(before);
@@ -78,6 +105,7 @@ for (const [width, height] of [
     await input.press('Enter');
     await expect(hint).toHaveCount(0);
     await expect(cards).toHaveCount(2);
+    await expect(count).toContainText('2 matching listings');
     await expect(cards).toContainText([
       /CGC 10.*\$425\.00/s,
       /CGC 10.*\$438\.00/s,
@@ -108,6 +136,9 @@ test('filtered search only shows matching listings and empty search clears old e
   await page.getByTestId('search-submit').click();
   await expect(page.getByTestId('listing-card')).toHaveCount(1);
   await expect(page.getByTestId('listing-card')).toContainText('Raw');
+  await expect(page.locator('#search-count')).toContainText(
+    '1 matching listing with',
+  );
   await page.getByRole('button', { name: 'All tiers', exact: true }).click();
   await page.getByTestId('search-input').fill('Volt Lynx PSA 10');
   await page.getByLabel('Max total $').fill('500');
@@ -117,6 +148,9 @@ test('filtered search only shows matching listings and empty search clears old e
   await page.getByTestId('search-input').fill('unknown card');
   await page.getByTestId('search-submit').click();
   await expect(page.getByTestId('listing-card')).toHaveCount(0);
+  await expect(page.locator('#search-count')).toContainText(
+    '0 matching listings',
+  );
   await expect(page.getByText('Selected listing', { exact: true })).toHaveCount(
     0,
   );
@@ -170,6 +204,9 @@ test('all six tool contracts update visible state without turning deal searches 
     page.getByRole('heading', { name: /Explore the evidence/ }),
   ).toBeVisible();
   await expect(page.getByTestId('applied-filters')).toContainText('RAW');
+  await expect(page.locator('#search-count')).toContainText(
+    '2 matching listings',
+  );
   await expect(
     page.getByTestId('search-results').getByRole('button'),
   ).toHaveCount(2);
