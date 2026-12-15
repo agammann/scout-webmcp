@@ -68,6 +68,24 @@ describe('Scout interface', () => {
     expect(screen.getAllByText('PSA 10').length).toBeGreaterThan(0);
   });
 
+  it('applies and clears the grade used by a sample search', async () => {
+    const user = userEvent.setup();
+    render(<ScoutApp />);
+
+    await user.click(screen.getByRole('button', { name: 'Ember Dragon ex CGC 10' }));
+    expect(screen.getByDisplayValue('Ember Dragon ex')).toBe(screen.getByTestId('search-input'));
+    expect(screen.getByRole('button', { name: 'CGC 10', pressed: true })).toBeDefined();
+    expect(screen.getByTestId('applied-filters').textContent).toBe(
+      'Applied filters: GRADED · CGC · grade 10.',
+    );
+    expect(screen.getAllByTestId('listing-card')).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: 'Clear tier' }));
+    expect(screen.getByDisplayValue('Ember Dragon ex')).toBe(screen.getByTestId('search-input'));
+    expect(screen.getByTestId('applied-filters').textContent).toMatch(/all tiers/);
+    expect(screen.getAllByTestId('listing-card')).toHaveLength(6);
+  });
+
   it('clears only the applied tier, preserving query keywords and buyer criteria', async () => {
     const user = userEvent.setup();
     render(<ScoutApp />);
