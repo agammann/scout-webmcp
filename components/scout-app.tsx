@@ -293,12 +293,12 @@ export function ScoutApp() {
     setView('market');
   };
 
-  const runPreset = (presetQuery: string) => {
-    const input = searchInput(presetQuery, 'ANY', '', '', '');
+  const runPreset = (presetQuery: string, tier: GradeFilter) => {
+    const input = searchInput(presetQuery, tier, '', '', '');
     const result = cardMarketService.searchCards(input);
     setQuery(presetQuery);
     setSubmittedQuery(presetQuery);
-    setGradeFilter('ANY');
+    setGradeFilter(tier);
     setBudget('');
     setMinimumTrust('');
     setMinimumBelow('');
@@ -499,7 +499,7 @@ interface MarketViewProps {
   setQuery: (value: string) => void;
   filtersChanged: boolean;
   runSearch: (tier: GradeFilter) => void;
-  runPreset: (query: string) => void;
+  runPreset: (query: string, tier: GradeFilter) => void;
   gradeFilter: GradeFilter;
   setGradeFilter: (value: GradeFilter) => void;
   budget: string;
@@ -1422,11 +1422,11 @@ function CompareView({
   );
 }
 
-function AgentPanel({ runPreset }: { runPreset: (query: string) => void }) {
-  const examples = [
-    'Ember Dragon ex CGC 10',
-    'Volt Lynx PSA 10',
-    'Tide Oracle raw',
+function AgentPanel({ runPreset }: { runPreset: (query: string, tier: GradeFilter) => void }) {
+  const examples: { label: string; query: string; tier: GradeFilter }[] = [
+    { label: 'Ember Dragon ex CGC 10', query: 'Ember Dragon ex', tier: 'CGC_10' },
+    { label: 'Volt Lynx PSA 10', query: 'Volt Lynx', tier: 'PSA_10' },
+    { label: 'Tide Oracle raw', query: 'Tide Oracle', tier: 'RAW' },
   ];
   return (
     <section className="bg-[#0c121b] text-white">
@@ -1450,13 +1450,13 @@ function AgentPanel({ runPreset }: { runPreset: (query: string) => void }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2 lg:max-w-sm lg:justify-end">
-          {examples.map((example) => (
+          {examples.map(({ label, query, tier }) => (
             <button
-              key={example}
-              onClick={() => runPreset(example)}
+              key={label}
+              onClick={() => runPreset(query, tier)}
               className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-300 hover:bg-white/10"
             >
-              {example}
+              {label}
             </button>
           ))}
         </div>
