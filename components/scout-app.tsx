@@ -608,7 +608,9 @@ function MarketView(props: MarketViewProps) {
                 <span id="search-hint" className="text-[#d8ff67]">
                   {filtersChanged
                     ? 'Unapplied filters. Search to apply.'
-                    : 'Choose a tier, then search.'}
+                    : gradeFilter !== 'ANY'
+                      ? 'To clear the tier, choose All tiers and search again.'
+                      : 'Choose a tier, then search.'}
                 </span>
                 <span id="search-count">
                   {listingCount} matching listing{listingCount === 1 ? '' : 's'}{' '}

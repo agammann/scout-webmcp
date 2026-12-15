@@ -46,7 +46,13 @@ describe('Scout interface', () => {
     expect(cards).toHaveLength(2);
     for (const card of cards) expect(card.textContent).toContain('CGC 10');
 
+    expect(screen.getByText(/To clear the tier, choose All tiers/)).toBeDefined();
     await user.click(screen.getByRole('button', { name: 'All tiers' }));
+    expect(hint()).not.toBeNull();
+    await user.click(screen.getByTestId('search-submit'));
+    expect(screen.getAllByTestId('listing-card')).toHaveLength(6);
+    expect(screen.getByText(/Choose a tier, then search/)).toBeDefined();
+
     const input = screen.getByTestId('search-input');
     await user.clear(input);
     await user.type(input, 'Volt Lynx PSA 10');
