@@ -266,13 +266,9 @@ export function ScoutApp() {
     };
   }, []);
 
-  const draft = searchInput(
-    query.trim(),
-    gradeFilter,
-    budget,
-    minimumTrust,
-    minimumBelow,
-  );
+  const draftFor = (tier: GradeFilter) =>
+    searchInput(query.trim(), tier, budget, minimumTrust, minimumBelow);
+  const draft = draftFor(gradeFilter);
   const applied = searchResults.uiState.searchInput;
   const filtersChanged =
     applied &&
@@ -284,9 +280,11 @@ export function ScoutApp() {
       draft.minimumSellerTrust !== applied.minimumSellerTrust ||
       draft.minimumPercentBelowMarket !== applied.minimumPercentBelowMarket);
 
-  const runSearch = () => {
-    const result = cardMarketService.searchCards(draft);
-    setSubmittedQuery(draft.query);
+  const runSearch = (tier: GradeFilter) => {
+    const input = draftFor(tier);
+    const result = cardMarketService.searchCards(input);
+    setGradeFilter(tier);
+    setSubmittedQuery(input.query);
     setSearchResults(result);
     const first = result.data[0];
     setVisibleIds(result.data.flatMap((item) => item.listingIds));
@@ -500,7 +498,7 @@ interface MarketViewProps {
   query: string;
   setQuery: (value: string) => void;
   filtersChanged: boolean;
-  runSearch: () => void;
+  runSearch: (tier: GradeFilter) => void;
   runPreset: (query: string) => void;
   gradeFilter: GradeFilter;
   setGradeFilter: (value: GradeFilter) => void;
@@ -525,6 +523,7 @@ interface MarketViewProps {
 
 function MarketView(props: MarketViewProps) {
   const evidence = useRef<HTMLElement>(null);
+  const allTiers = useRef<HTMLButtonElement>(null);
   const {
     query,
     setQuery,
@@ -577,7 +576,7 @@ function MarketView(props: MarketViewProps) {
               className="mt-3 sm:mt-6 grid max-w-4xl gap-2 rounded-2xl border border-white/12 bg-white/7 p-2 shadow-2xl shadow-black/15 sm:grid-cols-[minmax(0,1fr)_auto]"
               onSubmit={(event) => {
                 event.preventDefault();
-                runSearch();
+                runSearch(gradeFilter);
               }}
             >
               <div className="relative">
@@ -609,7 +608,7 @@ function MarketView(props: MarketViewProps) {
                   {filtersChanged
                     ? 'Unapplied filters. Search to apply.'
                     : gradeFilter !== 'ANY'
-                      ? 'To clear the tier, choose All tiers and search again.'
+                      ? 'Tier applied.'
                       : 'Choose a tier, then search.'}
                 </span>
                 <span id="search-count">
@@ -631,6 +630,7 @@ function MarketView(props: MarketViewProps) {
                 <button
                   key={value}
                   type="button"
+                  ref={value === 'ANY' ? allTiers : undefined}
                   aria-pressed={gradeFilter === value}
                   onClick={() => setGradeFilter(value)}
                   className={`rounded-full border px-1.5 min-[350px]:px-2 sm:px-3 py-1.5 text-xs transition ${gradeFilter === value ? 'border-[#d8ff67]/60 bg-[#d8ff67]/12 text-[#e7ffa2]' : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/10'}`}
@@ -638,6 +638,18 @@ function MarketView(props: MarketViewProps) {
                   {label}
                 </button>
               ))}
+              {!filtersChanged && gradeFilter !== 'ANY' ? (
+                <button
+                  type="button"
+                  className="px-2 py-1.5 text-xs text-[#d8ff67] underline underline-offset-4"
+                  onClick={() => {
+                    runSearch('ANY');
+                    allTiers.current?.focus();
+                  }}
+                >
+                  Clear tier
+                </button>
+              ) : null}
             </div>
           </div>
           <aside className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">

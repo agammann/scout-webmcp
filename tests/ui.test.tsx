@@ -46,10 +46,16 @@ describe('Scout interface', () => {
     expect(cards).toHaveLength(2);
     for (const card of cards) expect(card.textContent).toContain('CGC 10');
 
-    expect(screen.getByText(/To clear the tier, choose All tiers/)).toBeDefined();
     await user.click(screen.getByRole('button', { name: 'All tiers' }));
     expect(hint()).not.toBeNull();
-    await user.click(screen.getByTestId('search-submit'));
+    expect(screen.getAllByTestId('listing-card')).toHaveLength(2);
+    await user.click(cgc);
+    await user.click(screen.getByRole('button', { name: 'Clear tier' }));
+    expect(hint()).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'All tiers', pressed: true }),
+    ).toBe(document.activeElement);
+    expect(screen.queryByRole('button', { name: 'Clear tier' })).toBeNull();
     expect(screen.getAllByTestId('listing-card')).toHaveLength(6);
     expect(screen.getByText(/Choose a tier, then search/)).toBeDefined();
 
@@ -60,5 +66,25 @@ describe('Scout interface', () => {
 
     expect((await screen.findAllByText('Volt Lynx')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('PSA 10').length).toBeGreaterThan(0);
+  });
+
+  it('clears only the applied tier, preserving query keywords and buyer criteria', async () => {
+    const user = userEvent.setup();
+    render(<ScoutApp />);
+
+    const input = screen.getByTestId('search-input');
+    await user.clear(input);
+    await user.type(input, 'Volt Lynx PSA 10');
+    await user.type(screen.getByLabelText('Max total $'), '500');
+    await user.click(screen.getByRole('button', { name: 'Raw' }));
+    await user.click(screen.getByTestId('search-submit'));
+    expect(screen.getByTestId('empty-results')).toBeDefined();
+
+    await user.click(screen.getByRole('button', { name: 'Clear tier' }));
+    expect(screen.getByDisplayValue('Volt Lynx PSA 10')).toBe(input);
+    expect(screen.getByTestId('applied-filters').textContent).toBe(
+      'Applied filters: up to $500.00.',
+    );
+    expect(screen.getByTestId('listing-card').textContent).toContain('PSA 10');
   });
 });
