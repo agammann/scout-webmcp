@@ -80,7 +80,7 @@ function detectLogPriceAnomalies(sales: Sale[]): string[] {
       .filter((_, index) => deviations[index] > Math.log(1.5))
       .map((sale) => sale.id);
   return sales
-    .filter((_, index) => (0.6745 * Math.abs(logs[index] - median)) / mad > 3.5)
+    .filter((_, index) => (0.6745 * deviations[index]) / mad > 3.5)
     .map((sale) => sale.id);
 }
 
@@ -171,7 +171,7 @@ export function calculateMarketStatistics(
         currency,
       ),
       anomalySaleIds,
-      liquidityScore: Math.round(Math.min(100, (cleaned90.length / 12) * 100)),
+      liquidityScore: Math.round(sampleScore),
       confidenceScore,
       confidenceLabel,
       asOf,

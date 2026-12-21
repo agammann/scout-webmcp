@@ -39,6 +39,12 @@ const LIMITATIONS = [
   'Taxes are excluded; acquisition cost includes only item price and known shipping.',
 ];
 
+const rankingScore = (assessment?: ListingAssessment) =>
+  assessment?.deal.score ?? assessment?.deal.marketDealScore ?? -1;
+
+const byScoreDescending = (left: ListingAssessment, right: ListingAssessment) =>
+  rankingScore(right) - rankingScore(left);
+
 export interface ProviderSnapshot {
   cards: CardIdentity[];
   listings: MarketplaceListing[];
@@ -214,11 +220,7 @@ export class CardMarketService {
 
     const results = [...grouped.entries()]
       .map(([cardId, cardAssessments]): SearchResult => {
-        const sorted = cardAssessments.sort(
-          (left, right) =>
-            (right.deal.score ?? right.deal.marketDealScore ?? -1) -
-            (left.deal.score ?? left.deal.marketDealScore ?? -1),
-        );
+        const sorted = cardAssessments.sort(byScoreDescending);
         const tierMap = new Map(
           sorted.map((item) => [
             marketTierKey(item.listing.tier),
@@ -237,12 +239,7 @@ export class CardMarketService {
       })
       .sort(
         (left, right) =>
-          (right.bestListing?.deal.score ??
-            right.bestListing?.deal.marketDealScore ??
-            -1) -
-          (left.bestListing?.deal.score ??
-            left.bestListing?.deal.marketDealScore ??
-            -1),
+          rankingScore(right.bestListing) - rankingScore(left.bestListing),
       )
       .slice(0, limit);
 
@@ -264,11 +261,7 @@ export class CardMarketService {
     const assessments = this.uniqueListings
       .filter((listing) => sameCardVariant(listing.identity, card))
       .map((listing) => this.assessmentFor(listing))
-      .sort(
-        (left, right) =>
-          (right.deal.score ?? right.deal.marketDealScore ?? -1) -
-          (left.deal.score ?? left.deal.marketDealScore ?? -1),
-      );
+      .sort(byScoreDescending);
     return this.envelope(
       { card, assessments },
       {
@@ -290,11 +283,7 @@ export class CardMarketService {
     const assessments = uniqueIds.map((id) => this.assessListing(id).data);
     const sorted = assessments
       .filter((item) => item.deal.score !== null)
-      .sort(
-        (left, right) =>
-          (right.deal.score ?? right.deal.marketDealScore ?? -1) -
-          (left.deal.score ?? left.deal.marketDealScore ?? -1),
-      );
+      .sort(byScoreDescending);
     const strongest = sorted[0];
     const result: ComparisonResult = {
       assessments,
@@ -314,12 +303,8 @@ export class CardMarketService {
   findDeals(input: SearchInput): ResponseEnvelope<ListingAssessment[]> {
     const query = input.query.trim();
     const assessments = this.matchingAssessments(input)
-      .sort(
-        (left, right) =>
-          (right.deal.score ?? right.deal.marketDealScore ?? -1) -
-          (left.deal.score ?? left.deal.marketDealScore ?? -1),
-      )
-      .slice(0, Math.max(1, Math.min(input.limit ?? 10, 25)));
+      .sort(byScoreDescending)
+      .slice(0, input.limit ?? 10);
 
     return this.envelope(assessments, {
       route: `/#deals=${encodeURIComponent(query)}`,

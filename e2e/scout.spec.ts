@@ -298,7 +298,7 @@ test('registration failure cleans partial tools and leaves manual use available'
 
 test('desktop and mobile render with working navigation and no horizontal overflow', async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto('/');
   await expect(page.getByTestId('listing-card')).toHaveCount(6);
   await expect(page.getByRole('status')).toHaveText(
@@ -306,7 +306,7 @@ test('desktop and mobile render with working navigation and no horizontal overfl
     { timeout: 15000 },
   );
   await page.screenshot({
-    path: '../../outputs/scout-desktop.png',
+    path: testInfo.outputPath('scout-desktop.png'),
     fullPage: false,
   });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -316,7 +316,7 @@ test('desktop and mobile render with working navigation and no horizontal overfl
     ),
   ).toBe(true);
   await page.screenshot({
-    path: '../../outputs/scout-mobile.png',
+    path: testInfo.outputPath('scout-mobile.png'),
     fullPage: false,
   });
   const nav = page.getByRole('navigation', { name: 'Mobile navigation' });
