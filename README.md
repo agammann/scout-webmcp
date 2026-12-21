@@ -4,6 +4,8 @@ A free, browser-based **card comparison lab** for exploring exact card identity,
 
 **All cards, marketplaces, sellers, listings, and sales are fictional sample data. Scout does not search real marketplaces, value real cards, authenticate cards, or support purchases.** The fixed sample is dated August 29, 2026; it does not refresh with today's prices.
 
+Search [Scout](https://scout-webmcp-2026.alx21.chatgpt.site/) for **Ember Dragon ex** across all tiers. Four [fictional listings](src/providers/demo/data.ts#L212-L273) fit a $425 cap. Lower it by one cent and only three remain. The CGC 10 listing costs $421 plus $4 shipping.
+
 Source **1.1.5** keeps pending filters beside Search and shows matching listings above the evidence panel. [Stability and recovery](docs/STABILITY.md).
 
 [Open Scout](https://scout-webmcp-2026.alx21.chatgpt.site/) · [Usage guide](docs/DEMO.md) · [Calculation methodology](docs/METHODOLOGY.md) · [Report a problem](https://github.com/agammann/scout-webmcp/issues)
