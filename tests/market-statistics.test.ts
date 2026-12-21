@@ -57,6 +57,46 @@ describe('comparable-sale statistics', () => {
     expect(market.latestSale).toEqual(valid[0]);
   });
 
+  it('keeps the valid sale regardless of duplicate order or calendar overflow', () => {
+    const valid = exactComparableSales(cgc10Listing, demoSales).slice(0, 3);
+    const invalid = [
+      'not-a-date',
+      '2026-06-31T12:00:00.000Z',
+      '2025-02-29T08:00:00+02:00',
+      '2024-02-30',
+      '1900-02-29',
+      '2026-08-29T08:00:01-04:00',
+    ].map((soldAt) => ({ ...valid[0], soldAt }));
+    const control = calculateMarketStatistics(cgc10Listing, valid, DEMO_AS_OF);
+    expect(control.market.median30?.amountCents).toBe(47500);
+    for (const sales of [
+      [...invalid, ...valid],
+      [...valid, ...invalid],
+    ]) {
+      expect(
+        calculateMarketStatistics(cgc10Listing, sales, DEMO_AS_OF),
+      ).toEqual(control);
+    }
+  });
+
+  it('validates the written day before applying the offset', () => {
+    const sale = exactComparableSales(cgc10Listing, demoSales)[0];
+    for (const soldAt of [
+      '2000-02-29',
+      '2024-02-29T00:15:00+02:00',
+      '2024-02-29T23:30:00.123-05:00',
+      '2026-08-29T14:00:00+0200',
+    ]) {
+      const record = { ...sale, soldAt };
+      expect(
+        exactComparableSales(cgc10Listing, [record], Date.parse(DEMO_AS_OF)),
+      ).toEqual([record]);
+    }
+    expect(() =>
+      calculateMarketStatistics(cgc10Listing, [sale], '2026-06-31T00:00:00Z'),
+    ).toThrow(/as-of timestamp/);
+  });
+
   it('withholds rolling medians when the matching sample is too small', () => {
     const { market } = calculateMarketStatistics(
       cgc10Listing,

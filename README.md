@@ -6,7 +6,7 @@ A free, browser-based **card comparison lab** for exploring exact card identity,
 
 Search [Scout](https://scout-webmcp-2026.alx21.chatgpt.site/) for **Ember Dragon ex** across all tiers. Four [fictional listings](src/providers/demo/data.ts#L212-L273) fit a $425 cap. Lower it by one cent and only three remain. The CGC 10 listing costs $421 plus $4 shipping.
 
-Source **1.1.6** keeps pending filters beside Search and shows matching listings above the evidence panel. [Stability and recovery](docs/STABILITY.md).
+Source **1.1.7** checks calendar dates before deduplicating sales. An impossible date such as June 31 can no longer hide a valid sale with the same transaction ID. [Stability and recovery](docs/STABILITY.md).
 
 [Open Scout](https://scout-webmcp-2026.alx21.chatgpt.site/) · [Usage guide](docs/DEMO.md) · [Calculation methodology](docs/METHODOLOGY.md) · [Report a problem](https://github.com/agammann/scout-webmcp/issues)
 
@@ -74,12 +74,12 @@ For Chrome, enable `chrome://flags/#enable-webmcp-testing`, relaunch, and reload
 
 Use Git, Node.js 24.15 or newer within the 24.x series (or Node.js 26+), and pnpm 11.19.0, pinned in `package.json`. There is no required `.env` file, database, or provider subscription.
 
-For the pinned source, download `scout_1.1.6_source.zip` and its checksums from the [1.1.6 release](https://github.com/agammann/scout-webmcp/releases/tag/v1.1.6). Verify SHA256 before extraction with PowerShell `Get-FileHash scout_1.1.6_source.zip -Algorithm SHA256` or Linux `sha256sum -c SHA256SUMS`. Enter `scout-1.1.6` and run the installation commands below.
+For the pinned source, download `scout_1.1.7_source.zip` and its checksums from the [1.1.7 release](https://github.com/agammann/scout-webmcp/releases/tag/v1.1.7). Verify SHA256 before extraction with PowerShell `Get-FileHash scout_1.1.7_source.zip -Algorithm SHA256` or Linux `sha256sum -c SHA256SUMS`. Enter `scout-1.1.7` and run the installation commands below.
 
 ```sh
 git clone https://github.com/agammann/scout-webmcp.git
 cd scout-webmcp
-git checkout v1.1.6
+git checkout v1.1.7
 pnpm install --frozen-lockfile
 pnpm dev
 ```

@@ -45,6 +45,26 @@ function weightedMedian(
   return sorted.at(-1)?.value;
 }
 
+// A calendar date is UTC. A timestamp must include its zone.
+const isoDateOrInstant =
+  /^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d))?$/;
+
+function parseTimestamp(value: string): number {
+  if (typeof value !== 'string' || !isoDateOrInstant.test(value)) return NaN;
+
+  // Date.parse rolls June 31 into July. Check the local calendar day on its
+  // own because a valid offset can move the instant across midnight UTC.
+  const day = value.slice(0, 10);
+  const midnight = new Date(day);
+  if (
+    !Number.isFinite(midnight.getTime()) ||
+    midnight.toISOString().slice(0, 10) !== day
+  )
+    return NaN;
+
+  return Date.parse(value);
+}
+
 export function exactComparableSales(
   listing: MarketplaceListing,
   sales: Sale[],
@@ -53,7 +73,7 @@ export function exactComparableSales(
   const eligible = sales.filter(
     (sale) =>
       sale.provenance.dataMode === listing.provenance.dataMode &&
-      Date.parse(sale.soldAt) <= asOfMs &&
+      parseTimestamp(sale.soldAt) <= asOfMs &&
       Number.isSafeInteger(sale.price.amountCents) &&
       sale.price.amountCents > 0 &&
       (!sale.shipping ||
@@ -97,7 +117,7 @@ export function calculateMarketStatistics(
   sales: Sale[],
   asOf: string,
 ): { market: MarketStatistics; comparables: Sale[] } {
-  const asOfMs = Date.parse(asOf);
+  const asOfMs = parseTimestamp(asOf);
   if (!Number.isFinite(asOfMs))
     throw new Error('A valid as-of timestamp is required.');
   const comparables = exactComparableSales(listing, sales, asOfMs);

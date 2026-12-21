@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7
+
+- Reject impossible calendar dates before deduplicating sales so a malformed record cannot hide a valid transaction. Preserve leap days and apply timestamp offsets after checking the written date.
+
 ## 1.1.6
 
 - Show the applied listing count and tier status beside Search, add Clear tier and apply the intended tier in sample searches. Improve narrow-screen spacing and document the shipping-inclusive budget example.
