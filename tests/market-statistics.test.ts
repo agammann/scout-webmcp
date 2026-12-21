@@ -40,6 +40,23 @@ describe('comparable-sale statistics', () => {
     expect(market.cleanedHigh90?.amountCents).toBe(49500);
   });
 
+  it('ignores invalid and future duplicates before counting exact sales', () => {
+    const valid = exactComparableSales(cgc10Listing, demoSales).slice(0, 3);
+    const { market } = calculateMarketStatistics(
+      cgc10Listing,
+      [
+        { ...valid[0], soldAt: 'invalid' },
+        { ...valid[1], soldAt: '2099-01-01T00:00:00Z' },
+        ...valid,
+        valid[2],
+      ],
+      DEMO_AS_OF,
+    );
+    expect(market.count90).toBe(3);
+    expect(market.median90).toBeDefined();
+    expect(market.latestSale).toEqual(valid[0]);
+  });
+
   it('withholds rolling medians when the matching sample is too small', () => {
     const { market } = calculateMarketStatistics(
       cgc10Listing,

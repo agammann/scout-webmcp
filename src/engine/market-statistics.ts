@@ -48,23 +48,25 @@ function weightedMedian(
 export function exactComparableSales(
   listing: MarketplaceListing,
   sales: Sale[],
+  asOfMs = Infinity,
 ): Sale[] {
-  return dedupeSales(sales)
-    .unique.filter(
-      (sale) =>
-        sale.provenance.dataMode === listing.provenance.dataMode &&
-        Number.isFinite(Date.parse(sale.soldAt)) &&
-        Number.isSafeInteger(sale.price.amountCents) &&
-        sale.price.amountCents > 0 &&
-        (!sale.shipping ||
-          (sale.shipping.currency === sale.price.currency &&
-            Number.isSafeInteger(sale.shipping.amountCents) &&
-            sale.shipping.amountCents >= 0)) &&
-        sale.price.currency === listing.price.currency &&
-        sameCardVariant(sale.identity, listing.identity) &&
-        sameMarketTier(sale.tier, listing.tier),
-    )
-    .sort((left, right) => Date.parse(right.soldAt) - Date.parse(left.soldAt));
+  const eligible = sales.filter(
+    (sale) =>
+      sale.provenance.dataMode === listing.provenance.dataMode &&
+      Date.parse(sale.soldAt) <= asOfMs &&
+      Number.isSafeInteger(sale.price.amountCents) &&
+      sale.price.amountCents > 0 &&
+      (!sale.shipping ||
+        (sale.shipping.currency === sale.price.currency &&
+          Number.isSafeInteger(sale.shipping.amountCents) &&
+          sale.shipping.amountCents >= 0)) &&
+      sale.price.currency === listing.price.currency &&
+      sameCardVariant(sale.identity, listing.identity) &&
+      sameMarketTier(sale.tier, listing.tier),
+  );
+  return dedupeSales(eligible).unique.sort(
+    (left, right) => Date.parse(right.soldAt) - Date.parse(left.soldAt),
+  );
 }
 
 function detectLogPriceAnomalies(sales: Sale[]): string[] {
@@ -98,9 +100,7 @@ export function calculateMarketStatistics(
   const asOfMs = Date.parse(asOf);
   if (!Number.isFinite(asOfMs))
     throw new Error('A valid as-of timestamp is required.');
-  const comparables = exactComparableSales(listing, sales).filter(
-    (sale) => Date.parse(sale.soldAt) <= asOfMs,
-  );
+  const comparables = exactComparableSales(listing, sales, asOfMs);
   const withinDays = (sale: Sale, days: number) =>
     asOfMs - Date.parse(sale.soldAt) <= days * 86_400_000;
   const sales30 = comparables.filter((sale) => withinDays(sale, 30));

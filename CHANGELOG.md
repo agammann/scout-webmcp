@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.6
+
+- Show the applied listing count and tier status beside Search, add Clear tier and apply the intended tier in sample searches. Improve narrow-screen spacing and document the shipping-inclusive budget example.
+- Discard invalid and future sales before deduplication so they cannot hide a valid transaction with the same ID.
+- Share listing ranking across searches and comparisons, reuse market calculations and save browser screenshots in the test output directory.
+
 ## 1.1.5
 
 - Show unapplied filters beside Search without moving the button. Place matching listings above the evidence panel.
