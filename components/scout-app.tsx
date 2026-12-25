@@ -1199,6 +1199,10 @@ function ScoreDial({ value, label }: { value: number | null; label: string }) {
   );
 }
 
+export function formatAlertCount(count: number): string {
+  return count + (count === 1 ? ' alert' : ' alerts');
+}
+
 function ListingCard({
   assessment,
   selected,
@@ -1214,6 +1218,7 @@ function ListingCard({
   onInspect: () => void;
   onCompare: () => void;
 }) {
+  const alertCount = assessment.risks.filter((risk) => risk.severity !== 'INFO').length;
   return (
     <Card
       data-testid="listing-card"
@@ -1253,8 +1258,7 @@ function ListingCard({
           {assessment.listing.returnsAccepted
             ? 'Returns accepted'
             : 'No returns'}{' '}
-          · {assessment.risks.filter((risk) => risk.severity !== 'INFO').length}{' '}
-          alerts
+          · {formatAlertCount(alertCount)}
         </div>
         <div className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
           <Button variant="outline" onClick={onInspect}>
@@ -1423,6 +1427,7 @@ function CompareView({
 }
 
 function AgentPanel({ runPreset }: { runPreset: (query: string, tier: GradeFilter) => void }) {
+  const [answer, setAnswer] = useState<GradeFilter | null>(null);
   const examples: { label: string; query: string; tier: GradeFilter }[] = [
     { label: 'Ember Dragon ex CGC 10', query: 'Ember Dragon ex', tier: 'CGC_10' },
     { label: 'Volt Lynx PSA 10', query: 'Volt Lynx', tier: 'PSA_10' },
@@ -1459,6 +1464,31 @@ function AgentPanel({ runPreset }: { runPreset: (query: string, tier: GradeFilte
               {label}
             </button>
           ))}
+        </div>
+      </div>
+      <div className="mx-auto max-w-[1500px] px-4 pb-9 sm:px-7">
+        <div className="rounded-2xl border border-white/15 bg-white/5 p-5">
+          <h3 className="font-semibold text-[#d8ff67]">Card identity challenge</h3>
+          <p className="mt-2 text-sm text-slate-300">
+            You are comparing the fictional Ember Dragon ex, Obsidian Vault 019/102, English full art, graded CGC 10. Which market tier supplies exact comparable sales?
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {(['RAW', 'PSA_10', 'CGC_10'] as const).map((tier) => (
+              <button key={tier} type="button" aria-pressed={answer === tier}
+                className="rounded-full border border-white/20 px-3 py-2 text-sm hover:bg-white/10"
+                onClick={() => setAnswer(tier)}>
+                {tier === 'RAW' ? 'Challenge: Raw' : tier === 'PSA_10' ? 'Challenge: PSA 10' : 'Challenge: CGC 10'}
+              </button>
+            ))}
+          </div>
+          <output className="block mt-3 text-sm text-slate-300">
+            {answer === null ? 'Choose one tier.' : answer === 'CGC_10'
+              ? 'Correct. Match the exact card identity, grading company and numeric grade.'
+              : 'Not an exact match. Raw cards and other grading companies must stay separate.'}
+          </output>
+          {answer === 'CGC_10' && <button type="button"
+            className="mt-3 rounded-full bg-[#d8ff67] px-3 py-2 text-sm font-semibold text-[#14200d]"
+            onClick={() => runPreset('Ember Dragon ex', 'CGC_10')}>Inspect the matching listings</button>}
         </div>
       </div>
     </section>

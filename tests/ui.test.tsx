@@ -19,7 +19,7 @@ vi.mock('recharts', () => ({
   YAxis: () => null,
 }));
 
-import { ScoutApp } from '@/components/scout-app';
+import { ScoutApp, formatAlertCount } from '@/components/scout-app';
 
 describe('Scout interface', () => {
   it('keeps the synthetic boundary visible and searches normalized cards', async () => {
@@ -66,6 +66,23 @@ describe('Scout interface', () => {
 
     expect((await screen.findAllByText('Volt Lynx')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('PSA 10').length).toBeGreaterThan(0);
+  });
+
+  it('explains exact identity and opens matching synthetic listings', async () => {
+    const user = userEvent.setup();
+    render(<ScoutApp />);
+    const alerts = screen.getAllByTestId('listing-card').map(card => card.textContent ?? '');
+    expect(formatAlertCount(1)).toBe('1 alert');
+    expect(formatAlertCount(0)).toBe('0 alerts');
+    expect(formatAlertCount(2)).toBe('2 alerts');
+    expect(alerts.some(text => /\b1 alerts\b/.test(text))).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Challenge: PSA 10' }));
+    expect(screen.getByText(/Not an exact match/)).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Challenge: CGC 10' }));
+    expect(screen.getByText(/Correct. Match the exact card identity/)).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Inspect the matching listings' }));
+    expect(screen.getByTestId('applied-filters').textContent).toMatch(/CGC/);
+    expect(screen.getAllByTestId('listing-card')).toHaveLength(2);
   });
 
   it('applies and clears the grade used by a sample search', async () => {
