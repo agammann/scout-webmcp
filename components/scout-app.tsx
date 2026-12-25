@@ -595,7 +595,8 @@ function MarketView(props: MarketViewProps) {
                 aria-describedby="search-hint search-count"
                 data-testid="search-submit"
                 type="submit"
-                className="h-11 bg-[#d8ff67] px-5 text-[#14200d] hover:bg-[#c8ed5f]"
+                data-pending={filtersChanged ? 'true' : 'false'}
+                className={`h-11 px-5 text-[#14200d] ${filtersChanged ? 'bg-[#ffcc76] hover:bg-[#ffdba0] ring-2 ring-[#ffcc76]/60' : 'bg-[#d8ff67] hover:bg-[#c8ed5f]'}`}
               >
                 Search market <ChevronRight />
               </Button>
@@ -604,7 +605,11 @@ function MarketView(props: MarketViewProps) {
                 aria-atomic="true"
                 className="flex flex-col items-center gap-1 text-xs font-medium sm:col-span-2 sm:flex-row-reverse sm:justify-between sm:gap-3"
               >
-                <span id="search-hint" className="text-[#d8ff67]">
+                <span
+                  id="search-hint"
+                  data-pending={filtersChanged ? 'true' : 'false'}
+                  className={`rounded px-1.5 py-0.5 font-semibold ${filtersChanged ? 'bg-[#ffcc76] text-[#14200d]' : 'text-[#d8ff67]'}`}
+                >
                   {filtersChanged
                     ? 'Unapplied filters. Search to apply.'
                     : gradeFilter !== 'ANY'
@@ -1218,7 +1223,9 @@ function ListingCard({
   onInspect: () => void;
   onCompare: () => void;
 }) {
-  const alertCount = assessment.risks.filter((risk) => risk.severity !== 'INFO').length;
+  const alertCount = assessment.risks.filter(
+    (risk) => risk.severity !== 'INFO',
+  ).length;
   return (
     <Card
       data-testid="listing-card"
@@ -1426,10 +1433,18 @@ function CompareView({
   );
 }
 
-function AgentPanel({ runPreset }: { runPreset: (query: string, tier: GradeFilter) => void }) {
+function AgentPanel({
+  runPreset,
+}: {
+  runPreset: (query: string, tier: GradeFilter) => void;
+}) {
   const [answer, setAnswer] = useState<GradeFilter | null>(null);
   const examples: { label: string; query: string; tier: GradeFilter }[] = [
-    { label: 'Ember Dragon ex CGC 10', query: 'Ember Dragon ex', tier: 'CGC_10' },
+    {
+      label: 'Ember Dragon ex CGC 10',
+      query: 'Ember Dragon ex',
+      tier: 'CGC_10',
+    },
     { label: 'Volt Lynx PSA 10', query: 'Volt Lynx', tier: 'PSA_10' },
     { label: 'Tide Oracle raw', query: 'Tide Oracle', tier: 'RAW' },
   ];
@@ -1468,27 +1483,47 @@ function AgentPanel({ runPreset }: { runPreset: (query: string, tier: GradeFilte
       </div>
       <div className="mx-auto max-w-[1500px] px-4 pb-9 sm:px-7">
         <div className="rounded-2xl border border-white/15 bg-white/5 p-5">
-          <h3 className="font-semibold text-[#d8ff67]">Card identity challenge</h3>
+          <h3 className="font-semibold text-[#d8ff67]">
+            Card identity challenge
+          </h3>
           <p className="mt-2 text-sm text-slate-300">
-            You are comparing the fictional Ember Dragon ex, Obsidian Vault 019/102, English full art, graded CGC 10. Which market tier supplies exact comparable sales?
+            You are comparing the fictional Ember Dragon ex, Obsidian Vault
+            019/102, English full art, graded CGC 10. Which market tier supplies
+            exact comparable sales?
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {(['RAW', 'PSA_10', 'CGC_10'] as const).map((tier) => (
-              <button key={tier} type="button" aria-pressed={answer === tier}
+              <button
+                key={tier}
+                type="button"
+                aria-pressed={answer === tier}
                 className="rounded-full border border-white/20 px-3 py-2 text-sm hover:bg-white/10"
-                onClick={() => setAnswer(tier)}>
-                {tier === 'RAW' ? 'Challenge: Raw' : tier === 'PSA_10' ? 'Challenge: PSA 10' : 'Challenge: CGC 10'}
+                onClick={() => setAnswer(tier)}
+              >
+                {tier === 'RAW'
+                  ? 'Challenge: Raw'
+                  : tier === 'PSA_10'
+                    ? 'Challenge: PSA 10'
+                    : 'Challenge: CGC 10'}
               </button>
             ))}
           </div>
           <p aria-live="polite" className="block mt-3 text-sm text-slate-300">
-            {answer === null ? 'Choose one tier.' : answer === 'CGC_10'
-              ? 'Correct. Match the exact card identity, grading company and numeric grade.'
-              : 'Not an exact match. Raw cards and other grading companies must stay separate.'}
+            {answer === null
+              ? 'Choose one tier.'
+              : answer === 'CGC_10'
+                ? 'Correct. Match the exact card identity, grading company and numeric grade.'
+                : 'Not an exact match. Raw cards and other grading companies must stay separate.'}
           </p>
-          {answer === 'CGC_10' && <button type="button"
-            className="mt-3 rounded-full bg-[#d8ff67] px-3 py-2 text-sm font-semibold text-[#14200d]"
-            onClick={() => runPreset('Ember Dragon ex', 'CGC_10')}>Inspect the matching listings</button>}
+          {answer === 'CGC_10' && (
+            <button
+              type="button"
+              className="mt-3 rounded-full bg-[#d8ff67] px-3 py-2 text-sm font-semibold text-[#14200d]"
+              onClick={() => runPreset('Ember Dragon ex', 'CGC_10')}
+            >
+              Inspect the matching listings
+            </button>
+          )}
         </div>
       </div>
     </section>

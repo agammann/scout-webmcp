@@ -55,6 +55,7 @@ for (const [width, height] of [
     await expect(input).toHaveValue('Ember Dragon ex');
     await expect(cards).toHaveCount(6);
     await expect(hint).toHaveCount(0);
+    await expect(search).toHaveAttribute('data-pending', 'false');
 
     await expect(search).toHaveAccessibleDescription(
       /Choose a tier.*6 matching listings/,
@@ -88,6 +89,8 @@ for (const [width, height] of [
     const before = await search.boundingBox();
     await tier.click();
     await expect(cards).toHaveCount(6);
+    await expect(search).toHaveAttribute('data-pending', 'true');
+    await expect(hint).toHaveAttribute('data-pending', 'true');
     await expect(search).toHaveAccessibleDescription(
       /Unapplied filters.*6 matching listings/,
     );
