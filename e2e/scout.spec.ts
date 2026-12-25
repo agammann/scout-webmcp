@@ -54,6 +54,8 @@ for (const [width, height] of [
     const tier = page.getByRole('button', { name: 'CGC 10', exact: true });
     await expect(input).toHaveValue('Ember Dragon ex');
     await expect(cards).toHaveCount(6);
+    await expect(cards.filter({ hasText: /\b1 photo\s*·/ })).toHaveCount(1);
+    await expect(cards.filter({ hasText: /\b1 photos\b/ })).toHaveCount(0);
     await expect(hint).toHaveCount(0);
     await expect(search).toHaveAttribute('data-pending', 'false');
 

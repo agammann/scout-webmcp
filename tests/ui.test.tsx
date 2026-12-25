@@ -19,7 +19,7 @@ vi.mock('recharts', () => ({
   YAxis: () => null,
 }));
 
-import { ScoutApp, formatAlertCount } from '@/components/scout-app';
+import { ScoutApp, formatAlertCount, formatPhotoCount } from '@/components/scout-app';
 
 describe('Scout interface', () => {
   it('keeps the synthetic boundary visible and searches normalized cards', async () => {
@@ -72,6 +72,11 @@ describe('Scout interface', () => {
     const user = userEvent.setup();
     render(<ScoutApp />);
     const alerts = screen.getAllByTestId('listing-card').map(card => card.textContent ?? '');
+    expect(formatPhotoCount(0)).toBe('0 photos');
+    expect(formatPhotoCount(1)).toBe('1 photo');
+    expect(formatPhotoCount(8)).toBe('8 photos');
+    expect(alerts.some(text => /\b1 photo\b/.test(text))).toBe(true);
+    expect(alerts.some(text => /\b1 photos\b/.test(text))).toBe(false);
     expect(formatAlertCount(1)).toBe('1 alert');
     expect(formatAlertCount(0)).toBe('0 alerts');
     expect(formatAlertCount(2)).toBe('2 alerts');

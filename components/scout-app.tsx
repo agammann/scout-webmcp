@@ -1204,6 +1204,10 @@ function ScoreDial({ value, label }: { value: number | null; label: string }) {
   );
 }
 
+export function formatPhotoCount(count: number): string {
+  return count + (count === 1 ? ' photo' : ' photos');
+}
+
 export function formatAlertCount(count: number): string {
   return count + (count === 1 ? ' alert' : ' alerts');
 }
@@ -1261,7 +1265,7 @@ function ListingCard({
           <MiniScore label="Comps" value={assessment.market.confidenceScore} />
         </div>
         <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          {assessment.listing.imageCount} photos ·{' '}
+          {formatPhotoCount(assessment.listing.imageCount)} ·{' '}
           {assessment.listing.returnsAccepted
             ? 'Returns accepted'
             : 'No returns'}{' '}
