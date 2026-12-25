@@ -75,8 +75,8 @@ describe('Scout interface', () => {
     expect(formatPhotoCount(0)).toBe('0 photos');
     expect(formatPhotoCount(1)).toBe('1 photo');
     expect(formatPhotoCount(8)).toBe('8 photos');
-    expect(alerts.some(text => /\b1 photo\b/.test(text))).toBe(true);
-    expect(alerts.some(text => /\b1 photos\b/.test(text))).toBe(false);
+    expect(alerts.some(text => text.includes('1 photo ·'))).toBe(true);
+    expect(alerts.some(text => text.includes('1 photos ·'))).toBe(false);
     expect(formatAlertCount(1)).toBe('1 alert');
     expect(formatAlertCount(0)).toBe('0 alerts');
     expect(formatAlertCount(2)).toBe('2 alerts');
