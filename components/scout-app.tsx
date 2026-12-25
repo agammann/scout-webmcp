@@ -1481,11 +1481,11 @@ function AgentPanel({ runPreset }: { runPreset: (query: string, tier: GradeFilte
               </button>
             ))}
           </div>
-          <output className="block mt-3 text-sm text-slate-300">
+          <p aria-live="polite" className="block mt-3 text-sm text-slate-300">
             {answer === null ? 'Choose one tier.' : answer === 'CGC_10'
               ? 'Correct. Match the exact card identity, grading company and numeric grade.'
               : 'Not an exact match. Raw cards and other grading companies must stay separate.'}
-          </output>
+          </p>
           {answer === 'CGC_10' && <button type="button"
             className="mt-3 rounded-full bg-[#d8ff67] px-3 py-2 text-sm font-semibold text-[#14200d]"
             onClick={() => runPreset('Ember Dragon ex', 'CGC_10')}>Inspect the matching listings</button>}
