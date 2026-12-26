@@ -346,7 +346,7 @@ export function ScoutApp() {
             </span>
           </button>
           <nav
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-1 md:flex md:max-lg:[&_button]:px-1.5 md:max-lg:[&_button]:text-[13px]"
             aria-label="Primary navigation"
           >
             {(
@@ -377,7 +377,7 @@ export function ScoutApp() {
           </nav>
           <Button
             variant="ghost"
-            className="text-white max-[384px]:px-0"
+            className="text-white max-[384px]:px-0 md:max-lg:px-1.5 md:max-lg:text-[13px]"
             onClick={() => setView('methodology')}
           >
             How it works
