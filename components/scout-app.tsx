@@ -522,6 +522,7 @@ interface MarketViewProps {
 }
 
 function MarketView(props: MarketViewProps) {
+  const listingsHeading = useRef<HTMLHeadingElement>(null);
   const evidence = useRef<HTMLElement>(null);
   const allTiers = useRef<HTMLButtonElement>(null);
   const {
@@ -771,7 +772,12 @@ function MarketView(props: MarketViewProps) {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 Matching sample listings
               </p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em]">
+              <h2
+                ref={listingsHeading}
+                tabIndex={-1}
+                aria-describedby="search-count"
+                className="mt-1 scroll-mt-24 text-2xl font-semibold tracking-[-0.03em]"
+              >
                 Compare matching listings
               </h2>
             </div>
@@ -1075,7 +1081,17 @@ function MarketView(props: MarketViewProps) {
         </section>
       ) : null}
 
-      <AgentPanel runPreset={runPreset} />
+      <AgentPanel
+        runPreset={runPreset}
+        onInspectMatches={() => {
+          runPreset('Ember Dragon ex', 'CGC_10');
+          requestAnimationFrame(() => {
+            const heading = listingsHeading.current;
+            heading?.focus({ preventScroll: true });
+            heading?.scrollIntoView?.({ behavior: 'instant', block: 'start' });
+          });
+        }}
+      />
       <DisclaimerFooter />
     </>
   );
@@ -1439,7 +1455,9 @@ function CompareView({
 
 function AgentPanel({
   runPreset,
+  onInspectMatches,
 }: {
+  onInspectMatches: () => void;
   runPreset: (query: string, tier: GradeFilter) => void;
 }) {
   const [answer, setAnswer] = useState<GradeFilter | null>(null);
@@ -1523,7 +1541,7 @@ function AgentPanel({
             <button
               type="button"
               className="mt-3 rounded-full bg-[#d8ff67] px-3 py-2 text-sm font-semibold text-[#14200d]"
-              onClick={() => runPreset('Ember Dragon ex', 'CGC_10')}
+              onClick={onInspectMatches}
             >
               Inspect the matching listings
             </button>

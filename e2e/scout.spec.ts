@@ -131,6 +131,53 @@ for (const [width, height] of [
   });
 }
 
+for (const [width, height] of [
+  [390, 844],
+  [1440, 900],
+]) {
+  test(`identity challenge brings matching listings into view at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const heading = page.getByRole('heading', {
+      name: 'Compare matching listings',
+    });
+    const cards = page.getByTestId('listing-card');
+    await expect(cards).toHaveCount(6);
+    await expect(heading).not.toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+    const answer = page.getByRole('button', { name: 'Challenge: CGC 10' });
+    const inspect = page.getByRole('button', {
+      name: 'Inspect the matching listings',
+    });
+    if (width === 390) {
+      await answer.click();
+      await inspect.click();
+    } else {
+      await answer.press('Enter');
+      await page.keyboard.press('Tab');
+      await expect(inspect).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
+
+    await expect(cards).toHaveCount(2);
+    await expect(cards).toContainText(['CGC 10', 'CGC 10']);
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    expect(
+      await heading.evaluate((el) => el.getBoundingClientRect().top),
+    ).toBeGreaterThanOrEqual(
+      await page
+        .locator('header')
+        .evaluate((el) => el.getBoundingClientRect().bottom),
+    );
+    await expect(cards.first()).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test('filtered search only shows matching listings and empty search clears old evidence', async ({
   page,
 }) => {
