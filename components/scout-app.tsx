@@ -328,7 +328,7 @@ export function ScoutApp() {
   return (
     <main className="min-h-screen bg-background pb-20 text-foreground md:pb-0">
       <header className="sticky top-0 z-40 border-b border-white/8 bg-[#0c121b]/95 text-white backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-4 px-4 max-[384px]:gap-1 max-[384px]:px-2 sm:px-7">
+        <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-4 px-4 max-[384px]:gap-1 max-[384px]:px-2 sm:px-7 md:gap-2 md:px-4 lg:gap-4 lg:px-7">
           <button
             className="flex items-center gap-3 text-left max-[384px]:gap-1"
             onClick={() => setView('market')}
@@ -340,13 +340,13 @@ export function ScoutApp() {
               <span className="block text-[15px] font-semibold tracking-[-0.02em]">
                 Scout
               </span>
-              <span className="hidden text-[9px] uppercase sm:block tracking-[0.17em] text-white/45">
+              <span className="hidden text-[9px] uppercase sm:block md:hidden lg:block tracking-[0.17em] text-white/45">
                 Card comparison lab
               </span>
             </span>
           </button>
           <nav
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-1 md:flex md:max-lg:[&_button]:px-1.5 md:max-lg:[&_button]:text-[13px]"
             aria-label="Primary navigation"
           >
             {(
@@ -377,7 +377,7 @@ export function ScoutApp() {
           </nav>
           <Button
             variant="ghost"
-            className="text-white max-[384px]:px-0"
+            className="text-white max-[384px]:px-0 md:max-lg:px-1.5 md:max-lg:text-[13px]"
             onClick={() => setView('methodology')}
           >
             How it works
