@@ -348,6 +348,29 @@ test('registration failure cleans partial tools and leaves manual use available'
   await expect(page.getByTestId('listing-card')).toHaveCount(2);
 });
 
+test('tablet navigation keeps the synthetic label visible with comparisons', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+  const badge = page
+    .locator('header')
+    .getByText('Synthetic demo', { exact: true });
+  await expect(nav).toBeVisible();
+  await expect(badge).toBeInViewport({ ratio: 1 });
+  await page
+    .getByTestId('listing-card')
+    .first()
+    .getByRole('button', { name: 'Compare', exact: true })
+    .click();
+  await expect(nav.getByRole('button', { name: 'Compare (1)' })).toBeVisible();
+  await expect(badge).toBeInViewport({ ratio: 1 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBe(768);
+});
+
 test('desktop and mobile render with working navigation and no horizontal overflow', async ({
   page,
 }, testInfo) => {
