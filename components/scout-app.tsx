@@ -662,7 +662,7 @@ function MarketView(props: MarketViewProps) {
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
               Buyer criteria
             </p>
-            <div className="grid grid-cols-3 gap-2 lg:grid-cols-1">
+            <div className="grid grid-cols-3 gap-2 max-[360px]:grid-cols-1 lg:grid-cols-1">
               <FilterInput
                 label="Max total $"
                 value={budget}

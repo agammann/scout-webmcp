@@ -128,6 +128,23 @@ for (const [width, height] of [
     await inspect.press('Enter');
     await expect(evidence).toBeFocused();
     await expect(evidence).toContainText('Harbor Collectibles');
+
+    if (width === 320) {
+      await page.getByRole('button', { name: 'All tiers' }).click();
+      const budget = page.getByLabel('Max total $');
+      await budget.fill('425');
+      await search.click();
+      await expect(cards).toHaveCount(4);
+      await budget.fill('424.99');
+      await search.click();
+      await expect(cards).toHaveCount(3);
+      await expect(budget).toHaveValue('424.99');
+      const { clientWidth, scrollWidth } = await budget.evaluate((el) => ({
+        clientWidth: el.clientWidth,
+        scrollWidth: el.scrollWidth,
+      }));
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    }
   });
 }
 
