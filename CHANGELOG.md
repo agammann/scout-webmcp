@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.8
+
+- Compare card tiers and see pending filters and full price caps on narrow screens.
+
 ## 1.1.7
 
 - Reject impossible calendar dates before deduplicating sales so a malformed record cannot hide a valid transaction. Preserve leap days and apply timestamp offsets after checking the written date.
